@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Strength Checker</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    background:#f4f4f4;
+}
+
+.container{
+    background:#fff;
+    width:400px;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,.1);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    border:2px solid #ddd;
+    border-radius:6px;
+    font-size:16px;
+}
+
+.strength-bar{
+    width:100%;
+    height:10px;
+    background:#ddd;
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:15px;
+}
+
+.bar{
+    height:100%;
+    width:0%;
+    transition:.3s;
+}
+
+#strength-text{
+    margin-top:10px;
+    text-align:center;
+    font-weight:bold;
+}
+
+.rules{
+    margin-top:15px;
+    font-size:14px;
+}
+
+.rules p{
+    margin:6px 0;
+    color:#666;
+}
+
+.valid{
+    color:green !important;
+}
+
+.invalid{
+    color:red !important;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Password Strength Checker</h2>
+
+    <input
+        type="password"
+        id="password"
+        placeholder="Enter Password"
+    >
+
+    <div class="strength-bar">
+        <div class="bar" id="bar"></div>
+    </div>
+
+    <p id="strength-text">Enter Password</p>
+
+    <div class="rules">
+        <p id="length">❌ Minimum 8 Characters</p>
+        <p id="upper">❌ One Uppercase Letter</p>
+        <p id="lower">❌ One Lowercase Letter</p>
+        <p id="number">❌ One Number</p>
+        <p id="special">❌ One Special Character (@ # $ % & * ! ?)</p>
+    </div>
+</div>
+
+<script>
+const password = document.getElementById("password");
+const bar = document.getElementById("bar");
+const text = document.getElementById("strength-text");
+
+password.addEventListener("input", () => {
+
+    const value = password.value;
+
+    const hasLength = value.length >= 8;
+    const hasUpper = /[A-Z]/.test(value);
+    const hasLower = /[a-z]/.test(value);
+    const hasNumber = /[0-9]/.test(value);
+    const hasSpecial = /[@#$%&*!?]/.test(value);
+
+    let strength = 0;
+
+    if(hasLength) strength++;
+    if(hasUpper) strength++;
+    if(hasLower) strength++;
+    if(hasNumber) strength++;
+    if(hasSpecial) strength++;
+
+    updateRule("length", hasLength);
+    updateRule("upper", hasUpper);
+    updateRule("lower", hasLower);
+    updateRule("number", hasNumber);
+    updateRule("special", hasSpecial);
+
+    if(value.length === 0){
+        bar.style.width = "0%";
+        text.textContent = "Enter Password";
+        return;
+    }
+
+    if(strength <= 2){
+        bar.style.width = "35%";
+        bar.style.background = "red";
+        text.textContent = "Weak Password";
+    }
+    else if(strength <= 4){
+        bar.style.width = "70%";
+        bar.style.background = "orange";
+        text.textContent = "Medium Password";
+    }
+    else{
+        bar.style.width = "100%";
+        bar.style.background = "green";
+        text.textContent = "Strong Password";
+    }
+});
+
+function updateRule(id, valid){
+    const element = document.getElementById(id);
+
+    if(valid){
+        element.classList.add("valid");
+        element.classList.remove("invalid");
+        element.innerHTML = element.innerHTML.replace("❌","✅");
+    }else{
+        element.classList.add("invalid");
+        element.classList.remove("valid");
+        element.innerHTML = element.innerHTML.replace("✅","❌");
+    }
+}
+</script>
+
+</body>
+</html>
